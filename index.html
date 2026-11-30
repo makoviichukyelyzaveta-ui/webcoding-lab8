@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Маковійчук Єлизавета">
+  <meta name="description" content="Лабораторна робота №8. Розробка веб-сторінок з растровими рисунками на canvas.">
+  <meta name="keywords" content="HTML5, canvas, JavaScript, растрова графіка, трансформації">
+  <title>Лабораторна робота №8 — Растрова графіка (Canvas)</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1>Лабораторна робота №8</h1>
+  <p>Розробка веб-сторінок з растровими рисунками на елементі <code>&lt;canvas&gt;</code></p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Побудова, трансформація та переміщення геометричних фігур</h2>
+    <p class="hint">
+      <strong>Керування:</strong> натисніть на полотно, щоб додати градієнтну фігуру в точці кліку;
+      перетягуйте фігури мишею або скористайтеся кнопками трансформації нижче.
+    </p>
+
+    <div class="toolbar">
+      <button type="button" id="btnAnimate">Запустити анімацію (рух + обертання)</button>
+      <button type="button" id="btnTransform">Трансформувати (+30° та зсув)</button>
+      <button type="button" id="btnAddDiamond">Додати ромб</button>
+      <button type="button" id="btnReset" class="secondary">Скинути положення</button>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="drawingCanvas" width="800" height="500">
+        Ваш браузер не підтримує елемент HTML5 canvas.
+      </canvas>
+    </div>
+
+    <p id="statusBar" class="status">Стан: полотно ініціалізовано (координатна сітка, крок 50 px).</p>
+  </section>
+</main>
+
+<footer>
+  Розробник: студентка групи 241б Маковійчук Єлизавета (на основі матеріалів лабораторної роботи №7)
+</footer>
+
+</body>
+</html>
