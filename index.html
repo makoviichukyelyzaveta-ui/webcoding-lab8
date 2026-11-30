@@ -2,49 +2,319 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="author" content="Маковійчук Єлизавета">
-  <meta name="description" content="Лабораторна робота №8. Розробка веб-сторінок з растровими рисунками на canvas.">
-  <meta name="keywords" content="HTML5, canvas, JavaScript, растрова графіка, трансформації">
-  <title>Лабораторна робота №8 — Растрова графіка (Canvas)</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="script.js" defer></script>
+  <title>Лабораторна робота №8 — Canvas, варіант 9</title>
+  <style>
+    :root {
+      --bg: #f4f4f4;
+      --card: #ffffff;
+      --text: #222222;
+      --muted: #555555;
+      --line: #cccccc;
+      --accent: #003399;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: "Times New Roman", serif;
+      background: var(--bg);
+      color: var(--text);
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 22px;
+      margin: 0 0 8px;
+    }
+
+    .subtitle {
+      font-size: 15px;
+      color: var(--muted);
+      margin: 0 0 16px;
+    }
+
+    .panel {
+      max-width: 680px;
+      margin: 0 auto 14px;
+      padding: 10px 14px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 15px;
+      padding: 6px 14px;
+      border: 1px solid var(--accent);
+      border-radius: 4px;
+      background: var(--accent);
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: transparent;
+      color: var(--text);
+      border-color: #999999;
+    }
+
+    canvas {
+      display: block;
+      width: 640px;
+      max-width: 100%;
+      height: auto;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px dashed #d90429;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      cursor: pointer;
+    }
+
+    .hint {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+  </style>
 </head>
 <body>
 
-<header>
-  <h1>Лабораторна робота №8</h1>
-  <p>Розробка веб-сторінок з растровими рисунками на елементі <code>&lt;canvas&gt;</code></p>
-</header>
+  <h1>Лабораторна робота №8. Растрова графіка на &lt;canvas&gt;. Варіант 9</h1>
+  <p class="subtitle">Побудова фігур за варіантом 9 та їх переміщення й трансформація за подією</p>
 
-<main>
-  <section class="card">
-    <h2>Побудова, трансформація та переміщення геометричних фігур</h2>
-    <p class="hint">
-      <strong>Керування:</strong> натисніть на полотно, щоб додати градієнтну фігуру в точці кліку;
-      перетягуйте фігури мишею або скористайтеся кнопками трансформації нижче.
-    </p>
+  <div class="panel">
+    <button type="button" id="toggleBtn">Трансформувати і перемістити</button>
+    <button type="button" id="resetBtn" class="secondary">Початковий стан</button>
+  </div>
 
-    <div class="toolbar">
-      <button type="button" id="btnAnimate">Запустити анімацію (рух + обертання)</button>
-      <button type="button" id="btnTransform">Трансформувати (+30° та зсув)</button>
-      <button type="button" id="btnAddDiamond">Додати ромб</button>
-      <button type="button" id="btnReset" class="secondary">Скинути положення</button>
-    </div>
+  <canvas id="canvasLab8" width="640" height="500">
+    Ваш браузер не підтримує елемент &lt;canvas&gt;.
+  </canvas>
 
-    <div class="canvas-wrap">
-      <canvas id="drawingCanvas" width="800" height="500">
-        Ваш браузер не підтримує елемент HTML5 canvas.
-      </canvas>
-    </div>
+  <p class="hint">Клікніть по полотну або натисніть кнопку, щоб застосувати трансформацію та зсув до вибраних фігур.</p>
 
-    <p id="statusBar" class="status">Стан: полотно ініціалізовано (координатна сітка, крок 50 px).</p>
-  </section>
-</main>
+  <script>
+    const canvas = document.getElementById('canvasLab8');
+    const ctx = canvas.getContext('2d');
+    const toggleBtn = document.getElementById('toggleBtn');
+    const resetBtn = document.getElementById('resetBtn');
 
-<footer>
-  Розробник: студентка групи 241б Маковійчук Єлизавета (на основі матеріалів лабораторної роботи №7)
-</footer>
+    // Параметри сітки та осей як у варіанті 9 (ЛР №6)
+    const step = 60;
+    const originX = 100;
+    const originY = 310;
+
+    let transformed = false;
+
+    const baseFill = '#0000ff';
+    const baseStroke = '#000066';
+
+    function drawGrid() {
+      ctx.save();
+      ctx.strokeStyle = '#c8c8c8';
+      ctx.lineWidth = 1;
+
+      ctx.beginPath();
+      for (let x = 40; x <= 460; x += step) {
+        ctx.moveTo(x, 130);
+        ctx.lineTo(x, 430);
+      }
+      for (let y = 130; y <= 430; y += step) {
+        ctx.moveTo(40, y);
+        ctx.lineTo(460, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawAxes() {
+      ctx.save();
+      ctx.strokeStyle = '#d90429';
+      ctx.fillStyle = '#d90429';
+      ctx.lineWidth = 2;
+
+      // Осі X та Y
+      ctx.beginPath();
+      ctx.moveTo(20, originY);
+      ctx.lineTo(500, originY);
+      ctx.moveTo(originX, 450);
+      ctx.lineTo(originX, 95);
+
+      // Поділки на осі X (1..5)
+      for (let x = 160; x <= 400; x += step) {
+        ctx.moveTo(x, originY - 5);
+        ctx.lineTo(x, originY + 5);
+      }
+
+      // Поділки на осі Y (-2..2)
+      for (const y of [190, 250, 370, 430]) {
+        ctx.moveTo(originX - 5, y);
+        ctx.lineTo(originX + 5, y);
+      }
+      ctx.stroke();
+
+      // Стрілки осей
+      ctx.beginPath();
+      ctx.moveTo(512, originY);
+      ctx.lineTo(498, originY - 6);
+      ctx.lineTo(498, originY + 6);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(originX, 84);
+      ctx.lineTo(originX - 6, 98);
+      ctx.lineTo(originX + 6, 98);
+      ctx.closePath();
+      ctx.fill();
+
+      // Підписи координат
+      ctx.fillStyle = '#111111';
+      ctx.font = '16px "Times New Roman", serif';
+      ctx.fillText('1', 156, 332);
+      ctx.fillText('2', 216, 332);
+      ctx.fillText('3', 276, 332);
+      ctx.fillText('4', 336, 332);
+      ctx.fillText('5', 396, 332);
+
+      ctx.fillText('1', 74, 255);
+      ctx.fillText('2', 74, 195);
+      ctx.fillText('-1', 68, 375);
+      ctx.fillText('-2', 68, 435);
+      ctx.fillText('0', 84, 330);
+
+      ctx.fillText('X', 522, 316);
+      ctx.fillText('Y', 114, 98);
+
+      ctx.restore();
+    }
+
+    function drawStaticShapes() {
+      ctx.save();
+      ctx.fillStyle = baseFill;
+      ctx.strokeStyle = baseStroke;
+      ctx.lineWidth = 0.5;
+
+      const squares = [
+        [100, 190, 60, 60],
+        [340, 310, 60, 60],
+        [100, 370, 60, 60],
+        [280, 370, 60, 60]
+      ];
+
+      for (const [x, y, w, h] of squares) {
+        ctx.fillRect(x, y, w, h);
+        ctx.strokeRect(x, y, w, h);
+      }
+
+      // Нижнє коло (2, -1) -> (220, 370)
+      ctx.beginPath();
+      ctx.arc(220, 370, 60, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawAnimatedShapes() {
+      // 1. Прямокутник (2..4, 1..2) -> зсувається вправо і трохи повертається
+      ctx.save();
+      const rectCx = 280 + (transformed ? 90 : 0);
+      const rectCy = 160 + (transformed ? 15 : 0);
+      ctx.translate(rectCx, rectCy);
+      ctx.rotate(transformed ? 0.14 : 0);
+      ctx.fillStyle = transformed ? '#2563eb' : baseFill;
+      ctx.strokeStyle = baseStroke;
+      ctx.lineWidth = 0.5;
+      ctx.fillRect(-60, -30, 120, 60);
+      ctx.strokeRect(-60, -30, 120, 60);
+      ctx.restore();
+
+      // 2. Правий верхній квадрат (5..6, 1..2) -> переміщується та обертається на 45°
+      ctx.save();
+      ctx.translate(430 + (transformed ? 25 : 0), 220 + (transformed ? -15 : 0));
+      ctx.rotate(transformed ? Math.PI / 4 : 0);
+      ctx.fillStyle = transformed ? '#e63946' : baseFill;
+      ctx.strokeStyle = baseStroke;
+      ctx.lineWidth = 0.5;
+      ctx.fillRect(-30, -30, 60, 60);
+      ctx.strokeRect(-30, -30, 60, 60);
+      ctx.restore();
+
+      // 3. Правий нижній квадрат (5..6, -1..-2) -> зсувається та нахиляється по X
+      ctx.save();
+      ctx.translate(430 + (transformed ? 20 : 0), 400 + (transformed ? 15 : 0));
+      ctx.transform(1, 0, transformed ? 0.45 : 0, 1, 0, 0);
+      ctx.fillStyle = transformed ? '#0096c7' : baseFill;
+      ctx.strokeStyle = baseStroke;
+      ctx.lineWidth = 0.5;
+      ctx.fillRect(-30, -30, 60, 60);
+      ctx.strokeRect(-30, -30, 60, 60);
+      ctx.restore();
+
+      // 4. Коло (2, 1) -> змінює масштаб і колір
+      ctx.save();
+      ctx.translate(220, 250);
+      const s = transformed ? 0.65 : 1;
+      ctx.scale(s, s);
+      ctx.beginPath();
+      ctx.arc(0, 0, 60, 0, Math.PI * 2);
+      ctx.fillStyle = transformed ? '#00a878' : baseFill;
+      ctx.strokeStyle = baseStroke;
+      ctx.lineWidth = 0.5;
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // 5. Коло (4, 1) -> зсувається та масштабується
+      ctx.save();
+      ctx.translate(340 + (transformed ? 20 : 0), 250 + (transformed ? -20 : 0));
+      const s2 = transformed ? 1.15 : 1;
+      ctx.scale(s2, s2);
+      ctx.beginPath();
+      ctx.arc(0, 0, 60, 0, Math.PI * 2);
+      ctx.fillStyle = transformed ? '#f77f00' : baseFill;
+      ctx.strokeStyle = baseStroke;
+      ctx.lineWidth = 0.5;
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawGrid();
+      drawStaticShapes();
+      drawAnimatedShapes();
+      drawAxes();
+    }
+
+    function toggleTransform() {
+      transformed = !transformed;
+      render();
+    }
+
+    toggleBtn.addEventListener('click', toggleTransform);
+    canvas.addEventListener('click', toggleTransform);
+    resetBtn.addEventListener('click', () => {
+      transformed = false;
+      render();
+    });
+
+    render();
+  </script>
 
 </body>
 </html>
